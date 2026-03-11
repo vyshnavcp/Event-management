@@ -1,0 +1,161 @@
+{% extends 'admin_home.html' %}
+
+{% block body %}
+<div class="admin-appeals-page">
+
+    <div class="table-card">
+
+  
+        <button class="back-btn" onclick="history.back()">← Back</button>
+
+        <h2>Student Appeals</h2>
+
+        <input type="text" id="appealSearch"
+               placeholder="Search by roll no, name, event, phone, email..."
+               class="search-box">
+
+        <table id="appealTable">
+            <tr>
+                <th>Roll No</th>
+                <th>Event</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Position</th>
+                <th>Mark</th>
+                <th>Date</th>
+                <th>Appeal</th>
+                <th>Reply</th>
+            </tr>
+
+            {% for i in data1 %}
+            <tr class="appeal-row">
+                <td>{{ i.MARK.REGISTRATION.roll_no }}</td>
+                <td>{{ i.MARK.REGISTRATION.EVENT.event }}</td>
+                <td>{{ i.MARK.REGISTRATION.student_name }}</td>
+                <td>{{ i.MARK.REGISTRATION.student_phone }}</td>
+                <td>{{ i.MARK.REGISTRATION.student_email }}</td>
+                <td>{{ i.MARK.position }}</td>
+                <td>{{ i.MARK.mark }}</td>
+                <td>{{ i.date }}</td>
+                <td>{{ i.appeal }}</td>
+                <td>
+                    <a href="/myapp/admin_reply_appeal/{{ i.id }}">
+                        <button class="reply-btn">Reply</button>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $("#appealSearch").on("keyup", function () {
+        var value = $(this).val().toLowerCase();
+        $("#appealTable .appeal-row").filter(function () {
+            $(this).toggle(
+                $(this).text().toLowerCase().indexOf(value) > -1
+            );
+        });
+    });
+});
+</script>
+
+<style>
+.admin-appeals-page {
+    padding: 40px;
+    min-height: calc(100vh - 80px);
+    background: linear-gradient(135deg, #1f2933, #111827);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.back-btn {
+    margin-bottom: 12px;
+    padding: 6px 12px;
+    font-size: 13px;
+    border: none;
+    border-radius: 6px;
+    background: #ffffffcc;
+    color: #2563eb;
+    cursor: pointer;
+}
+
+.back-btn:hover {
+    background: #ffffff;
+    text-decoration: underline;
+}
+
+.table-card {
+    max-width: 1300px;
+    margin: auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+    overflow-x: auto;
+}
+
+.table-card h2 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+
+.search-box {
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    border: 1px solid #cbd5f5;
+    font-size: 14px;
+    outline: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px 14px;
+    text-align: center;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+th {
+    background: #111827;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #f3f4f6;
+}
+
+tr:hover {
+    background: #e5e7eb;
+}
+
+.reply-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.reply-btn:hover {
+    background: #1e40af;
+}
+</style>
+
+{% endblock %}

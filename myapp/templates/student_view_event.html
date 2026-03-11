@@ -1,0 +1,155 @@
+{% extends 'student_home.html' %}
+
+{% block body %}
+<div class="event-page-container">
+
+    <div class="event-card">
+
+        <!-- Back Button -->
+        <button type="button" class="back-btn" onclick="history.back()">← Back</button>
+
+        <h2 class="event-title">Event List</h2>
+
+        <input type="text" id="searchInput" placeholder="Search event, date, venue, status..." class="search-input">
+
+        <table id="eventTable" class="event-table">
+            <thead>
+                <tr>
+                    <th>Event Name</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Venue</th>
+                    <th>Status</th>
+                    <th>Action</th> <!-- New column for Apply button -->
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for i in data %}
+                <tr class="event-row {% cycle 'even-row' 'odd-row' %}">
+                    <td>{{ i.event }}</td>
+                    <td>{{ i.description }}</td>
+                    <td>{{ i.date }}</td>
+                    <td>{{ i.time }}</td>
+                    <td>{{ i.venue }}</td>
+                    <td>
+                        <span class="status-badge {{ i.status|lower }}">
+                            {{ i.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="/myapp/student_registration/{{ i.id }}/" class="apply-btn">Apply</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function () {
+    $("#searchInput").on("keyup", function () {
+        const value = $(this).val().toLowerCase();
+        $("#eventTable .event-row").filter(function () {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+    });
+});
+</script>
+
+<style>
+
+.event-page-container {
+    margin: 40px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh;
+}
+
+
+.event-card {
+    max-width: 1100px;
+    margin: auto;
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    position: relative;
+    top: 122px;
+}
+
+/* Back button */
+.back-btn {
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+/* Title */
+.event-title {
+    text-align: center;
+    margin-bottom: 15px;
+    color: #111827;
+}
+
+/* Search input */
+.search-input {
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    font-size: 14px;
+}
+
+/* Table styling */
+.event-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.event-table th {
+    padding: 12px 14px;
+    background: #111827;
+    color: #fff;
+}
+
+.event-table td {
+    padding: 12px 14px;
+    text-align: center;
+}
+
+/* Even/Odd row */
+.even-row { background: #f3f4f6; }
+.odd-row { background: #fff; }
+
+/* Status badges */
+.status-badge.active { background: #d1fae5; color: #065f46; padding: 5px 10px; border-radius: 6px; font-weight: 600; }
+.status-badge.pending { background: #fef3c7; color: #92400e; padding: 5px 10px; border-radius: 6px; font-weight: 600; }
+.status-badge.inactive { background: #fee2e2; color: #991b1b; padding: 5px 10px; border-radius: 6px; font-weight: 600; }
+
+/* Apply button */
+.apply-btn {
+    background: #2563eb;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.2s;
+}
+.apply-btn:hover {
+    background: #1e40af;
+}
+</style>
+
+{% endblock %}

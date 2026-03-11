@@ -1,0 +1,96 @@
+{% extends 'student_home.html' %}
+
+{% block body %}
+<div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); 
+            min-height: 100vh; padding: 40px 20px;">
+
+    <div class="table-card" style="max-width: 1100px; margin: auto; background: #ffffffcc; 
+                                   padding: 25px; border-radius: 12px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); 
+                                   backdrop-filter: blur(10px); position: relative; top: 70px;">
+
+        <!-- Back Button -->
+        <button type="button" onclick="history.back()" class="back-btn"
+                style="background: none; border: none; color: #3b82f6; font-size: 13px; 
+                       font-weight: 500; cursor: pointer; margin-bottom: 18px;">
+            ← Back
+        </button>
+
+        <h2 style="text-align: center; margin-bottom: 15px; color: #111827; 
+                   font-size: 24px; font-weight: 700;">
+            Registration View
+        </h2>
+
+        {% for i in messages %}
+            <p style="text-align:center;color:#059669;">{{ i }}</p>
+        {% endfor %}
+
+     
+        <input type="text" id="searchInput"
+               placeholder="Search by roll no, name, email, phone, event..."
+               style="width:100%; padding:10px 14px; margin-bottom:18px;
+                      border-radius:8px; border:1px solid #cbd5f5; font-size:14px;">
+
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;" id="regTable">
+                <thead>
+                    <tr>
+                        <th style="padding: 12px 14px; background: #111827; color: #fff;">Roll No</th>
+                        <th style="padding: 12px 14px; background: #111827; color: #fff;">Student Name</th>
+                        <th style="padding: 12px 14px; background: #111827; color: #fff;">Student Email</th>
+                        <th style="padding: 12px 14px; background: #111827; color: #fff;">Student Phone</th>
+                        <th style="padding: 12px 14px; background: #111827; color: #fff;">Event</th>
+                        <th style="padding: 12px 14px; background: #111827; color: #fff;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in data %}
+                    <tr class="reg-row"
+                        style="background: {% if forloop.counter|divisibleby:2 %}#f3f4f6{% else %}#fff{% endif %};">
+                        <td style="padding: 12px 14px; text-align: center;">{{ data.roll_no }}</td>
+                        <td style="padding: 12px 14px; text-align: center;">{{ data.student_name }}</td>
+                        <td style="padding: 12px 14px; text-align: center;">{{ data.student_email }}</td>
+                        <td style="padding: 12px 14px; text-align: center;">{{ data.student_phone }}</td>
+                        <td style="padding: 12px 14px; text-align: center;">{{ data.EVENT.event }}</td>
+                        <td style="padding: 12px 14px; text-align: center;">
+                            <a href="{% url 'student_registration_edit' data.roll_no %}"
+                               style="background: #10b981; color: white; padding: 6px 12px; 
+                                      border-radius: 6px; font-weight: 500; margin-right: 5px; text-decoration: none;">
+                                Edit
+                            </a>
+                            <a href="/myapp/student_registration_delete/{{ data.roll_no }}/"
+                               style="background: #ef4444; color: white; padding: 6px 12px; 
+                                      border-radius: 6px; font-weight: 500; text-decoration: none;">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 20px; color: #6b7280;">
+                            No registrations found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $("#searchInput").on("keyup", function () {
+        var value = $(this).val().toLowerCase();
+        $("#regTable .reg-row").filter(function () {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+    });
+});
+</script>
+
+{% endblock %}

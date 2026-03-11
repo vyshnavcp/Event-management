@@ -1,0 +1,112 @@
+{% extends 'student_home.html' %}
+
+{% block body %}
+<div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); 
+            min-height: 100vh; padding: 40px 20px; display: flex; justify-content: center; align-items: flex-start;">
+
+    <div class="registration-card" style="background: #ffffffcc; padding: 35px 30px; border-radius: 16px;
+                                         box-shadow: 0 20px 40px rgba(0,0,0,0.35); width: 400px;
+                                         backdrop-filter: blur(10px); transition: transform 0.3s, box-shadow 0.3s;
+                                         position: relative; top: 70px;">
+
+        <!-- Back Button -->
+        <button type="button" onclick="history.back()" class="back-btn"
+                style="background: none; border: none; color: #3b82f6; font-size: 13px; font-weight: 500; 
+                       cursor: pointer; margin-bottom: 18px; display: inline-flex; align-items: center; gap: 6px;">
+            ← Back
+        </button>
+
+        <h2 style="text-align: center; margin-bottom: 25px; color: #111827; font-size: 24px; font-weight: 700;">
+            Student Event Registration
+        </h2>
+
+        <!-- Show event name (readonly) -->
+        <div style="padding:12px 14px; border-radius:10px; border:1px solid #d1d5db; margin-bottom:15px; background:#f3f4f6; font-weight:500;">
+            Registering for: {{ event.event }}
+        </div>
+
+        <form id="registrationForm" action="/myapp/student_registration_post/{{ event.id }}/" method="post" style="display: flex; flex-direction: column;">
+            {% csrf_token %}
+
+            <label for="student_name" style="margin: 12px 0 6px; font-weight: 500; color: #374151;">Student Name</label>
+            <input type="text" name="student_name" id="student_name" required
+                   style="padding: 12px 14px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 14px;">
+            <div id="name_error" style="color:#d93025; font-size:13px; margin-top:4px;"></div>
+
+            <label for="email" style="margin: 12px 0 6px; font-weight: 500; color: #374151;">Student Email</label>
+            <input type="email" name="email" id="email" required
+                   style="padding: 12px 14px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 14px;">
+            <div id="email_error" style="color:#d93025; font-size:13px; margin-top:4px;"></div>
+
+            <label for="phone" style="margin: 12px 0 6px; font-weight: 500; color: #374151;">Student Phone</label>
+            <input type="text" name="phone" id="phone" required
+                   style="padding: 12px 14px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 14px;">
+            <div id="phone_error" style="color:#d93025; font-size:13px; margin-top:4px;"></div>
+
+            <button type="submit" class="submit-btn"
+                    style="margin-top: 25px; padding: 14px; border: none; border-radius: 10px;
+                           background: linear-gradient(90deg, #2563eb, #1d4ed8); color: white;
+                           font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.3s, transform 0.2s;">
+                Register
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<script>
+const fields = {
+    name: document.getElementById("student_name"),
+    email: document.getElementById("email"),
+    phone: document.getElementById("phone")
+};
+
+const errors = {
+    name: document.getElementById("name_error"),
+    email: document.getElementById("email_error"),
+    phone: document.getElementById("phone_error")
+};
+
+let valid = { name: false, email: false, phone: false };
+
+// AJAX validation function
+function ajaxValidate() {
+    fetch(`/myapp/validate-student/?name=${fields.name.value}&email=${fields.email.value}&phone=${fields.phone.value}`)
+        .then(res => res.json())
+        .then(data => {
+            errors.name.innerText = data.name_error || "";
+            errors.email.innerText = data.email_error || "";
+            errors.phone.innerText = data.phone_error || "";
+
+            valid.name = !data.name_error;
+            valid.email = !data.email_error;
+            valid.phone = !data.phone_error;
+        });
+}
+
+// Prevent invalid characters in name as user types
+fields.name.addEventListener("input", function() {
+    if (/[^A-Za-z ]/.test(this.value)) {
+        errors.name.innerText = "Name can contain only letters and spaces (no =, -, numbers)";
+        valid.name = false;
+    } else {
+        errors.name.innerText = "";
+        ajaxValidate();
+    }
+});
+
+// Attach AJAX validation for email and phone
+fields.email.addEventListener("input", ajaxValidate);
+fields.phone.addEventListener("input", ajaxValidate);
+
+// Prevent form submission if invalid
+document.getElementById("registrationForm").addEventListener("submit", function(e) {
+    if (Object.values(valid).includes(false)) {
+        e.preventDefault();
+        alert("Please correct all errors before submitting");
+    }
+});
+</script>
+
+{% endblock %}

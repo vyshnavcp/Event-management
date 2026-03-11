@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Complaints</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #111827;
+        }
+
+        .table-card {
+            position: relative;
+            max-width: 1200px;
+            margin: auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            overflow-x: auto;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: #2563eb;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+
+        .table-card h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #111827;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 300px;
+            padding: 8px 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: center;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #111827;
+            color: #fff;
+        }
+
+        tr:nth-child(even) {
+            background: #f3f4f6;
+        }
+
+        tr:hover {
+            background: #e0f2fe;
+        }
+
+        .reply-badge {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .replied {
+            background: #d1fae5;
+            color: #065f46;
+        }
+    </style>
+
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+    <div class="table-card">
+        <!-- Back Button -->
+        <button class="back-btn" onclick="history.back()">← Back</button>
+
+        <h2>Your Complaints</h2>
+
+        <!-- Search Input -->
+        <input type="text" id="searchInput" class="search-box" placeholder="Search complaints...">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Date</th>
+                    <th>Complaint</th>
+                    <th>Admin Reply</th>
+                </tr>
+            </thead>
+            <tbody id="complaintsTable">
+                {% for i in data %}
+                <tr>
+                    <td>{{ i.MARK.REGISTRATION.roll_no }}</td>
+                    <td>{{ i.MARK.REGISTRATION.student_name }}</td>
+                    <td>{{ i.MARK.REGISTRATION.student_phone }}</td>
+                    <td>{{ i.MARK.REGISTRATION.student_email }}</td>
+                    <td>{{ i.date }}</td>
+                    <td>{{ i.complaint }}</td>
+                    <td>
+                        <span class="reply-badge {% if i.reply == 'pending' %}pending{% else %}replied{% endif %}">
+                            {{ i.reply }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        $(document).ready(function(){
+            $("#searchInput").on("keyup", function() {
+                var value = $(this).val().toLowerCase();
+                $("#complaintsTable tr").filter(function() {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

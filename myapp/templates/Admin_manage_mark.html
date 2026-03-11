@@ -1,0 +1,147 @@
+{% extends 'admin_home.html' %}
+
+{% block body %}
+<div class="marks-page">
+
+    <div class="table-card">
+
+        <!-- Back Button -->
+        <button type="button" onclick="history.back()" class="back-btn">
+            ← Back
+        </button>
+
+        <h2>Manage Student Marks</h2>
+
+        <form action="/myapp/admin_mark_post/" method="post">
+            {% csrf_token %}
+
+            <table>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Event</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Points</th>
+                    <th>Position</th>
+                </tr>
+
+                {% for i in data %}
+                <tr>
+                    <td>
+                        {{ i.roll_no }}
+                        <input type="hidden" name="reg_id_{{ i.roll_no }}" value="{{ i.roll_no }}">
+                    </td>
+                    <td>{{ i.student_name }}</td>
+                    <td>{{ i.EVENT.event }}</td>
+                    <td>{{ i.student_phone }}</td>
+                    <td>{{ i.student_email }}</td>
+                    <td>
+                        <input type="number" name="mark_{{ i.roll_no }}" required>
+                    </td>
+                    <td>
+                        <select name="position_{{ i.roll_no }}" required>
+                            <option value="Winner">Winner</option>
+                            <option value="Runner up">Runner up</option>
+                            <option value="Participant">Participant</option>
+                        </select>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            <input type="submit" value="Add All Marks" class="submit-btn">
+        </form>
+
+    </div>
+
+</div>
+
+<style>
+.marks-page {
+    padding: 40px;
+    min-height: calc(100vh - 80px);
+    background: linear-gradient(135deg, #232526, #414345);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.table-card {
+    max-width: 1200px;
+    margin: auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-size: 12px;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px 14px;
+    text-align: center;
+    font-size: 14px;
+}
+
+th {
+    background: #414345;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #f3f4f6;
+}
+
+tr:hover {
+    background: #e5e7eb;
+}
+
+input[type="number"] {
+    width: 80px;
+    padding: 6px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    text-align: center;
+}
+
+select {
+    padding: 6px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.submit-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #2563eb;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background: #1e40af;
+}
+</style>
+{% endblock %}

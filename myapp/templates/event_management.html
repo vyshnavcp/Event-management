@@ -1,0 +1,185 @@
+{% extends 'admin_home.html' %}
+
+{% block body %}
+<div class="event-container">
+
+    <div class="form-card">
+
+        <button type="button" onclick="history.back()" class="back-btn">
+            ← Back
+        </button>
+
+        <h2>Add Event</h2>
+
+        <form id="eventForm" action="/myapp/event_post/" method="post">
+            {% csrf_token %}
+
+            <label>Event Name</label>
+            <input type="text" id="event_name" name="name" required placeholder="Enter event name">
+            <div id="event_error" style="color:red;font-size:12px"></div>
+
+            <label>Description</label>
+            <input type="text" id="description" name="description" required placeholder="enter description">
+            <div id="description_error" style="color:red;font-size:12px"></div>
+
+            <label>Date</label>
+            <input type="date" id="date" name="date" required>
+            <div id="date_error" style="color:red;font-size:12px"></div>
+
+            <label>Time</label>
+            <input type="time" name="time" required>
+
+            <label>Venue</label>
+            <input type="text" id="venue" name="venue" required placeholder="Enter place">
+            <div id="venue_error" style="color:red;font-size:12px"></div>
+
+            <button type="submit">Add Event</button>
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+const eventName = document.getElementById("event_name");
+const description = document.getElementById("description");
+const dateField = document.getElementById("date");
+const timeField = document.querySelector("input[name='time']");
+const venue = document.getElementById("venue");
+
+const eventError = document.getElementById("event_error");
+const descriptionError = document.getElementById("description_error");
+const dateError = document.getElementById("date_error");
+const venueError = document.getElementById("venue_error");
+
+// Create a div for time errors if not exists
+let timeError = document.getElementById("time_error");
+if (!timeError) {
+    timeError = document.createElement("div");
+    timeError.id = "time_error";
+    timeError.style.color = "red";
+    timeError.style.fontSize = "12px";
+    timeField.insertAdjacentElement("afterend", timeError);
+}
+
+let valid = {
+    event: false,
+    description: false,
+    date: false,
+    time: false,
+    venue: false
+};
+
+// Helper function: only letters and spaces
+function isOnlyLetters(str) {
+    return /^[A-Za-z ]+$/.test(str);
+}
+
+// AJAX validation function
+function ajaxValidateEvent() {
+    const params = new URLSearchParams({
+        name: eventName.value,
+        description: description.value,
+        date: dateField.value,
+        time: timeField.value,
+        venue: venue.value
+    });
+
+    fetch(`/myapp/ajax/validate-event/?${params.toString()}`)
+        .then(res => res.json())
+        .then(data => {
+            // Client-side letters-only validation for name, description, venue
+            if (eventName.value && !isOnlyLetters(eventName.value)) {
+                eventError.innerText = "Event name can contain only letters and spaces.";
+                valid.event = false;
+            } else {
+                eventError.innerText = data.event_error || "";
+                valid.event = !data.event_error;
+            }
+
+            if (description.value && !isOnlyLetters(description.value)) {
+                descriptionError.innerText = "Description can contain only letters and spaces.";
+                valid.description = false;
+            } else {
+                descriptionError.innerText = data.description_error || "";
+                valid.description = !data.description_error;
+            }
+
+            if (venue.value && !isOnlyLetters(venue.value)) {
+                venueError.innerText = "Venue can contain only letters and spaces.";
+                valid.venue = false;
+            } else {
+                venueError.innerText = data.venue_error || "";
+                valid.venue = !data.venue_error;
+            }
+
+            // Date and time errors from server
+            dateError.innerText = data.date_error || "";
+            timeError.innerText = data.time_error || "";
+            valid.date = !data.date_error;
+            valid.time = !data.time_error;
+        });
+}
+
+// Validate on input for all fields
+[eventName, description, dateField, timeField, venue].forEach(el => {
+    el.addEventListener("input", ajaxValidateEvent);
+});
+
+// Prevent form submission if invalid
+document.getElementById("eventForm").addEventListener("submit", function(e){
+    if (!valid.event || !valid.description || !valid.date || !valid.time || !valid.venue) {
+        e.preventDefault();
+        alert("Please fix the highlighted errors before submitting.");
+    }
+});
+</script>
+
+<style>
+.event-container {
+    padding: 60px 0;
+}
+
+.form-card {
+    width: 420px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    color: #185a9d;
+    font-size: 12px;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+label {
+    font-weight: 500;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+button[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    background: #ff5e62;
+    border: none;
+    color: white;
+    border-radius: 8px;
+}
+</style>
+{% endblock %}

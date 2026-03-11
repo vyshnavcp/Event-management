@@ -1,0 +1,90 @@
+{% extends 'student_home.html' %}
+
+{% block body %}
+<div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); 
+            min-height: 100vh; padding: 40px 20px;">
+
+    <div class="table-card" style="max-width: 1300px; margin: auto; background: #ffffffcc; 
+                                   padding: 25px; border-radius: 12px; box-shadow: 0 15px 40px rgba(0,0,0,0.3); 
+                                   overflow-x: auto; backdrop-filter: blur(10px); position: relative; top: 70px;">
+
+        <!-- Back Button -->
+        <button class="back-btn" onclick="history.back()"
+                style="margin-bottom: 20px; padding: 6px 12px; font-size: 13px; font-weight: 500; 
+                       border: none; border-radius: 6px; background: transparent; color: #2563eb; cursor: pointer;">
+            ← Back
+        </button>
+
+        <h2 style="text-align: center; margin-bottom: 15px; color: #111827; font-size: 24px; font-weight: 700;">
+            Your Appeals
+        </h2>
+
+        
+        <input type="text" id="searchInput" placeholder="Search appeals..." 
+               style="width:100%; padding:10px 14px; margin-bottom:18px; 
+                      border-radius:8px; border:1px solid #d1d5db; font-size:14px;">
+
+        <table style="width: 100%; border-collapse: collapse;" id="appealsTable">
+            <thead>
+                <tr>
+                    <th style="padding: 12px 14px; background: #111827; color: #fff;">Roll No</th>
+                    <th style="padding: 12px 14px; background: #111827; color: #fff;">Event</th>
+                    <th style="padding: 12px 14px; background: #111827; color: #fff;">Name</th>
+                    <th style="padding: 12px 14px; background: #111827; color: #fff;">Phone</th>
+                    <th style="padding: 12px 14px; background: #111827; color: #fff;">Email</th>
+                    <th style="padding: 12px 14px; background: #111827; color: #fff;">Position</th>
+                    <th style="padding: 12px 14px; background: #111827; color: #fff;">Mark</th>
+                    <th style="padding: 12px 14px; background: #111827; color: #fff;">Date</th>
+                    <th style="padding: 12px 14px; background: #111827; color: #fff;">Appeal</th>
+                    <th style="padding: 12px 14px; background: #111827; color: #fff;">Admin Reply</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in data %}
+                <tr class="appeal-row" style="background: {% if forloop.counter|divisibleby:2 %}#f3f4f6{% else %}#fff{% endif %};">
+                    <td style="padding: 12px 14px; text-align: center;">{{ i.MARK.REGISTRATION.roll_no }}</td>
+                    <td style="padding: 12px 14px; text-align: center;">{{ i.MARK.REGISTRATION.EVENT.event }}</td>
+                    <td style="padding: 12px 14px; text-align: center;">{{ i.MARK.REGISTRATION.student_name }}</td>
+                    <td style="padding: 12px 14px; text-align: center;">{{ i.MARK.REGISTRATION.student_phone }}</td>
+                    <td style="padding: 12px 14px; text-align: center;">{{ i.MARK.REGISTRATION.student_email }}</td>
+                    <td style="padding: 12px 14px; text-align: center;">{{ i.MARK.position }}</td>
+                    <td style="padding: 12px 14px; text-align: center;">{{ i.MARK.mark }}</td>
+                    <td style="padding: 12px 14px; text-align: center;">{{ i.date }}</td>
+                    <td style="padding: 12px 14px; text-align: center;">{{ i.appeal }}</td>
+                    <td style="padding: 12px 14px; text-align: center;">
+                        <span style="padding: 5px 10px; border-radius: 6px; font-weight: 500;
+                                     background: {% if i.reply == 'pending' %}#fef3c7{% else %}#d1fae5{% endif %};
+                                     color: {% if i.reply == 'pending' %}#92400e{% else %}#065f46{% endif %};">
+                            {{ i.reply }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" style="text-align: center; padding: 20px; color: #6b7280;">
+                        No appeals found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+<script>
+$(document).ready(function(){
+    $("#searchInput").on("keyup", function(){
+        var value = $(this).val().toLowerCase();
+        $("#appealsTable .appeal-row").filter(function(){
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+    });
+});
+</script>
+{% endblock %}

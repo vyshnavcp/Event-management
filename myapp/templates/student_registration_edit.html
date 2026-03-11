@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student Registration</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .form-card {
+            width: 400px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .back-btn:hover { text-decoration: underline; }
+
+        h2 { text-align: center; margin-bottom: 20px; color: #111827; }
+
+        form { display: flex; flex-direction: column; }
+
+        label { margin: 8px 0 4px; font-weight: 500; }
+
+        input, select {
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        input:focus, select:focus { outline: none; border-color: #2563eb; }
+
+        .submit-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 16px;
+        }
+
+        .submit-btn:hover { background: #1e40af; }
+
+        .error { color:#d93025; font-size:13px; margin-bottom:12px; }
+    </style>
+</head>
+<body>
+
+<div class="form-card">
+
+    <button type="button" onclick="history.back()" class="back-btn">← Back</button>
+
+    <h2>Edit Student Registration</h2>
+
+    <form id="editForm" action="/myapp/student_registration_edit_post/" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="id" value="{{dat.id}}">
+
+        <label>Student Name</label>
+        <input type="text" name="name" id="name" value="{{dat.student_name}}" required>
+        <div id="name_error" class="error"></div>
+
+        <label>Student Email</label>
+        <input type="email" name="email" id="email" value="{{dat.student_email}}" required>
+        <div id="email_error" class="error"></div>
+
+        <label>Student Phone</label>
+        <input type="text" name="phone" id="phone" value="{{dat.student_phone}}" required>
+        <div id="phone_error" class="error"></div>
+
+        <label>Event</label>
+        <select name="event" required>
+            {% for i in data %}
+            <option value="{{i.id}}" {% if dat.EVENT.id == i.id %}selected{% endif %}>{{i.event}}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="submit-btn">Update</button>
+    </form>
+</div>
+
+<script>
+const fields = {
+    name: document.getElementById("name"),
+    email: document.getElementById("email"),
+    phone: document.getElementById("phone")
+};
+
+const errors = {
+    name: document.getElementById("name_error"),
+    email: document.getElementById("email_error"),
+    phone: document.getElementById("phone_error")
+};
+
+let valid = { name: true, email: true, phone: true };
+
+// AJAX validation function
+function ajaxValidate() {
+    const id = "{{dat.id}}"; // current student ID
+    fetch(`/myapp/ajax-validate-student-edit/?id=${id}&name=${fields.name.value}&email=${fields.email.value}&phone=${fields.phone.value}`)
+        .then(res => res.json())
+        .then(data => {
+            errors.name.innerText = data.name_error || "";
+            errors.email.innerText = data.email_error || "";
+            errors.phone.innerText = data.phone_error || "";
+
+            valid.name = !data.name_error;
+            valid.email = !data.email_error;
+            valid.phone = !data.phone_error;
+        });
+}
+
+// Prevent invalid characters in name
+fields.name.addEventListener("input", function() {
+    if (/[^A-Za-z ]/.test(this.value)) {
+        errors.name.innerText = "Name can contain only letters and spaces (no =, -, numbers)";
+        valid.name = false;
+    } else {
+        ajaxValidate();
+    }
+});
+
+fields.email.addEventListener("input", ajaxValidate);
+fields.phone.addEventListener("input", ajaxValidate);
+
+document.getElementById("editForm").addEventListener("submit", function(e) {
+    if (Object.values(valid).includes(false)) {
+        e.preventDefault();
+        alert("Please correct all errors before submitting");
+    }
+});
+</script>
+
+</body>
+</html>

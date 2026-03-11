@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Event</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .form-card {
+            width: 420px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+            position: relative;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #444;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #243b55;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #243b55;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button[type="submit"]:hover {
+            background: #141e30;
+        }
+
+        .error-msg {
+            color: red;
+            font-size: 12px;
+            margin-bottom: 8px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-card">
+
+    <button type="button" onclick="history.back()" class="back-btn">
+        ← Back
+    </button>
+
+    <h2>Edit Event</h2>
+
+    <form id="editEventForm" action="/myapp/event_edit_post/" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="id" value="{{ data.id }}">
+
+        <label>Event Name</label>
+        <input type="text" name="name" value="{{ data.event }}" required>
+        <div class="error-msg"></div>
+
+        <label>Description</label>
+        <input type="text" name="description" value="{{ data.description }}" required>
+        <div class="error-msg"></div>
+
+        <label>Date</label>
+        <input type="date" name="date" value="{{ data.date|date:'Y-m-d' }}" required>
+        <div class="error-msg"></div>
+
+        <label>Time</label>
+        <input type="time" name="time" value="{{ data.time|time:'H:i' }}" required>
+        <div class="error-msg"></div>
+
+        <label>Venue</label>
+        <input type="text" name="venue" value="{{ data.venue }}" required>
+        <div class="error-msg"></div>
+
+        <button type="submit">Update Event</button>
+    </form>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("editEventForm");
+    const inputs = ["name", "description", "date", "time", "venue"];
+
+    function showError(input, message) {
+        const div = input.nextElementSibling;
+        div.textContent = message;
+        div.style.display = "block";
+    }
+
+    function clearErrors() {
+        form.querySelectorAll(".error-msg").forEach(div => {
+            div.style.display = "none";
+            div.textContent = "";
+        });
+    }
+
+    // Function to call AJAX validation
+    function ajaxValidate() {
+        const params = new URLSearchParams();
+        inputs.forEach(f => params.append(f, form[f].value.trim()));
+        params.append("id", form.id.value);
+
+        fetch("{% url 'ajax_validate_event_edit' %}?" + params.toString())
+        .then(res => res.json())
+        .then(data => {
+            clearErrors();
+            let hasError = false;
+
+            inputs.forEach(f => {
+                if (data[f + "_error"]) {
+                    showError(form[f], data[f + "_error"]);
+                    hasError = true;
+                }
+            });
+
+            return !hasError;
+        });
+    }
+
+    // Validate on typing
+    inputs.forEach(f => {
+        form[f].addEventListener("input", ajaxValidate);
+    });
+
+    // Validate on submit
+    form.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const params = new URLSearchParams();
+        inputs.forEach(f => params.append(f, form[f].value.trim()));
+        params.append("id", form.id.value);
+
+        fetch("{% url 'ajax_validate_event_edit' %}?" + params.toString())
+        .then(res => res.json())
+        .then(data => {
+            clearErrors();
+            let hasError = false;
+
+            inputs.forEach(f => {
+                if (data[f + "_error"]) {
+                    showError(form[f], data[f + "_error"]);
+                    hasError = true;
+                }
+            });
+
+            if (!hasError) {
+                form.submit(); // normal submit
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>

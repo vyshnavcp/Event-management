@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background: linear-gradient(135deg, #8360c3, #2ebf91);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .form-card {
+            width: 380px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: none;
+            border: none;
+            color: #185a9d;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #444;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2ebf91;
+        }
+
+        small {
+            color: red;
+            font-size: 12px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        button.submit-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #2ebf91;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button.submit-btn:hover {
+            background: #1fa37a;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="form-card">
+
+    <button type="button" onclick="history.back()" class="back-btn">← Back</button>
+
+    <h2>Edit Student</h2>
+
+    <form action="/myapp/studentt_post/" method="post" id="editForm">
+        {% csrf_token %}
+        <input type="hidden" name="id" value="{{ data.id }}">
+
+        <label>Student Name</label>
+        <input type="text" name="name" id="name" value="{{ data.student_name }}">
+        <small id="name_error"></small>
+
+        <label>Email</label>
+        <input type="email" name="email" id="email" value="{{ data.email }}">
+        <small id="email_error"></small>
+
+        <label>Password</label>
+        <input type="password" name="password" value="{{ data.Password }}" readonly>
+
+        <label>Place</label>
+        <input type="text" name="place" id="place" value="{{ data.place }}">
+        <small id="place_error"></small>
+
+        <button type="submit" class="submit-btn" id="submitBtn">Update Student</button>
+    </form>
+
+</div>
+
+<script>
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const placeInput = document.getElementById("place");
+const submitBtn = document.getElementById("submitBtn");
+
+function validateEditForm() {
+    const params = new URLSearchParams({
+        name: nameInput.value,
+        email: emailInput.value,
+        place: placeInput.value
+    });
+
+    fetch(`/myapp/ajax-validate-student-edit/?${params}`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("name_error").innerText = data.name_error;
+            document.getElementById("email_error").innerText = data.email_error;
+            document.getElementById("place_error").innerText = data.place_error;
+
+            submitBtn.disabled = !!(
+                data.name_error ||
+                data.email_error ||
+                data.place_error
+            );
+        });
+}
+
+nameInput.addEventListener("keyup", validateEditForm);
+emailInput.addEventListener("keyup", validateEditForm);
+placeInput.addEventListener("keyup", validateEditForm);
+</script>
+
+</body>
+</html>

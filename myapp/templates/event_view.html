@@ -1,0 +1,174 @@
+{% extends 'admin_home.html' %}
+
+{% block body %}
+<div class="event-page">
+
+    <div class="table-card">
+
+        <!-- Back Button -->
+        <button type="button" onclick="history.back()" class="back-btn">
+            ← Back
+        </button>
+
+        <h2>Event List</h2>
+
+       
+        <input type="text" id="eventSearch" placeholder="Search events..."
+               class="search-box">
+
+        <table id="eventTable">
+            <tr>
+                <th>Event Name</th>
+                <th>Description</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Venue</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+
+            {% for i in data %}
+            <tr class="event-row">
+                <td>{{ i.event }}</td>
+                <td>{{ i.description }}</td>
+                <td>{{ i.date }}</td>
+                <td>{{ i.time }}</td>
+                <td>{{ i.venue }}</td>
+                <td>
+                    <span class="status {% if i.status == 'Active' %}active{% else %}inactive{% endif %}">
+                        {{ i.status }}
+                    </span>
+                </td>
+                <td class="action">
+                    <a href="/myapp/event_edit/{{ i.id }}" class="edit">Edit</a>
+                    <a href="/myapp/event_delete/{{ i.id }}" class="delete">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+<script>
+$(document).ready(function () {
+    $("#eventSearch").on("keyup", function () {
+        var value = $(this).val().toLowerCase();
+
+        $("#eventTable .event-row").filter(function () {
+            $(this).toggle(
+                $(this).text().toLowerCase().indexOf(value) > -1
+            );
+        });
+    });
+});
+</script>
+
+<style>
+.event-page {
+    padding: 40px;
+    min-height: calc(100vh - 80px);
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.table-card {
+    max-width: 1100px;
+    margin: auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-size: 12px;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+.table-card h2 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+/* 🔍 Search Box */
+.search-box {
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    border: 1px solid #cbd5f5;
+    font-size: 14px;
+    outline: none;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px 14px;
+    text-align: center;
+    font-size: 14px;
+}
+
+th {
+    background: #203a43;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #f3f4f6;
+}
+
+tr:hover {
+    background: #e0f2fe;
+}
+
+.status {
+    padding: 6px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.action a {
+    margin: 0 4px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.edit {
+    background: #2563eb;
+    color: white;
+}
+
+.delete {
+    background: #dc2626;
+    color: white;
+}
+</style>
+
+{% endblock %}

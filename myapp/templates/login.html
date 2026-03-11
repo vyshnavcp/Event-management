@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url("/static/img/full-shot-human-silhouettes-dancing-together.jpg");
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            flex-direction: column;
+        }
+
+        .back-btn {
+            align-self: flex-start;
+            margin-left: 40px;
+            margin-bottom: 20px;
+            padding: 8px 15px;
+            border: 2px solid #fff;
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            text-decoration: none;
+            position: relative;
+            bottom: 140px;
+        }
+
+        .login-card {
+            width: 350px;
+            padding: 30px;
+            background-color: rgba(0, 0, 0, 0.35);
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            color: #fff;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            border: none;
+            outline: none;
+        }
+
+        input[type="submit"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 6px;
+            background-color: #2563eb;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            display: block;
+            text-align: center;
+            margin-top: 12px;
+            padding: 6px;
+            border-radius: 6px;
+            border: 2px solid #fff;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .error {
+            color: #ff4d4d;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a class="back-btn" href="/myapp/home/">← Back</a>
+
+    <div class="login-card">
+        <h2>Login</h2>
+
+        <form action="/myapp/login_post/" method="post" id="loginForm">
+            {% csrf_token %}
+
+            <label>Username</label>
+            <input type="text" id="username" name="user">
+            <div class="error" id="user_error"></div>
+
+            <label>Password</label>
+            <input type="password" id="password" name="password">
+            <div class="error" id="pass_error"></div>
+
+            <input type="submit" value="Login">
+        </form>
+
+        <a class="forgot-link" href="/myapp/forget_password/">Forgot Password?</a>
+    </div>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
+
+            let valid = true;
+
+            const username = document.getElementById("username");
+            const password = document.getElementById("password");
+
+            const userError = document.getElementById("user_error");
+            const passError = document.getElementById("pass_error");
+
+            userError.innerHTML = "";
+            passError.innerHTML = "";
+
+            if (username.value.trim() === "") {
+                userError.innerHTML = "Username is required";
+                valid = false;
+            } else if (username.value.length < 3) {
+                userError.innerHTML = "Minimum 3 characters required";
+                valid = false;
+            }
+
+            if (password.value.trim() === "") {
+                passError.innerHTML = "Password is required";
+                valid = false;
+            } else if (password.value.length < 6) {
+                passError.innerHTML = "Minimum 6 characters required";
+                valid = false;
+            }
+
+            if (!valid) {
+                e.preventDefault();
+            }
+        });
+    </script>
+
+</body>
+</html>
